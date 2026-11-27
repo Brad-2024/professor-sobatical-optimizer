@@ -42,35 +42,49 @@ teach_vars = [
     for term in terms
 ]
 
+# add binary variables for teaching assignments and sabbatical leaves
 teach = model.addVars(teach_vars, vtype=GRB.BINARY, name="teach")
 leave = model.addVars(professors, vtype=GRB.BINARY, name="leave")
 
 for course, sections in courses.items():
     for term, season in semesters:
+        # make sure that the number of sections for each course is covered by the professors
         model.addConstr(
             teach.sum("*", course, term) == sections[season],
             name=f"coverage[{course},{term}]",
         )
 
+# go through the list of professors
 for professor, info in professors.items():
+    # go through the list of terms
     for term in terms:
+        # check if the professor is on sabbatical leave for the term
         on_leave = leave[professor, term]
+        # calculate the number of classes taught by the professor in the term
         classes_taught = teach.sum(professor, "*", term)
 
+        # constraints to make sure that if a professor is on leave, they cannot teach any classes, and if they are not
+        # on leave, they must teach at least one class, and cannot exceed their maximum course load
         model.addConstr(classes_taught >= 1 - on_leave)
         model.addConstr(classes_taught <= info["max_courses"] * (1 - on_leave))
 
+        # if the professor is not eligible for sabbatical leave in the term, set the leave variable to 0
         if term not in info["sabbatical_terms"]:
             on_leave.UB = 0
 
+    # make sure that the total number of sabbatical leaves taken by the professor equals the number of sabbaticals due
     model.addConstr(leave.sum(professor, "*") == info["sabbaticals_due"])
 
+    # go through the list of eligible course for a professor
     for course in info["eligible_courses"]:
+        # get pairs of consecutive semesters
         for current_term, next_term in zip(terms, terms[1:]):
+            # constraint to make sure a professor does not teach the same course in consecutive semesters
             model.addConstr(
                 teach[professor, course, current_term] + teach[professor, course, next_term] <= 1
             )
 
+# set the objective function to maximize the total rating of professors teaching courses
 model.setObjective(
     gp.quicksum(
         professors[professor]["rating"] * teach[professor, course, term]
@@ -79,6 +93,7 @@ model.setObjective(
     GRB.MAXIMIZE,
 )
 
+# optimize the model
 model.optimize()
 
 if model.SolCount > 0:
