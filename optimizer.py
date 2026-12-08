@@ -4,6 +4,12 @@ from gurobipy import GRB
 semesters = [
     ("Fall 2027", "Fall"),
     ("Spring 2028", "Spring"),
+    ("Fall 2028", "Fall"),
+    ("Spring 2029", "Spring"),
+    ("Fall 2029", "Fall"),
+    ("Spring 2030", "Spring"),
+    ("Fall 2030", "Fall"),
+    ("Spring 2031", "Spring"),
 ]
 
 terms = [term for term, _ in semesters]
