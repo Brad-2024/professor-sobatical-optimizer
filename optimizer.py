@@ -248,6 +248,65 @@ classrooms = {
     "CHAM 3209": {"capacity": 24, "computer_lab": 0},
 }
 
+meeting_times = {
+    # Monday, Wednesday, Friday (50 minutes)
+    "MWF 8:30-9:20": {
+        "days": "MWF", "start_time": 8.5, "end_time": 9 + 20/60
+    },
+    "MWF 9:30-10:20": {
+        "days": "MWF", "start_time": 9.5, "end_time": 10 + 20/60
+    },
+    "MWF 10:30-11:20": {
+        "days": "MWF", "start_time": 10.5, "end_time": 11 + 20/60
+    },
+    "MWF 11:30-12:20": {
+        "days": "MWF", "start_time": 11.5, "end_time": 12 + 20/60
+    },
+    "MWF 12:30-1:20": {
+        "days": "MWF", "start_time": 12.5, "end_time": 13 + 20/60
+    },
+    "MWF 1:30-2:20": {
+        "days": "MWF", "start_time": 13.5, "end_time": 14 + 20/60
+    },
+    "MWF 2:30-3:20": {
+        "days": "MWF", "start_time": 14.5, "end_time": 15 + 20/60
+    },
+    "MWF 3:30-4:20": {
+        "days": "MWF", "start_time": 15.5, "end_time": 16 + 20/60
+    },
+
+    # Monday, Wednesday (75 minutes)
+    "MW 8:05-9:20": {
+        "days": "MW", "start_time": 8 + 5/60, "end_time": 9 + 20/60
+    },
+    "MW 2:20-3:35": {
+        "days": "MW", "start_time": 14 + 20/60, "end_time": 15 + 35/60
+    },
+    "MW 2:30-3:45": {
+        "days": "MW", "start_time": 14.5, "end_time": 15.75
+    },
+
+    # Tuesday, Thursday (75 minutes)
+    "TR 8:15-9:30": {
+        "days": "TR", "start_time": 8.25, "end_time": 9.5
+    },
+    "TR 9:40-10:55": {
+        "days": "TR", "start_time": 9 + 40/60, "end_time": 10 + 55/60
+    },
+
+    # Common Hour: 11:05 AM - 12:05 PM
+
+    "TR 12:15-1:30": {
+        "days": "TR", "start_time": 12.25, "end_time": 13.5
+    },
+    "TR 1:40-2:55": {
+        "days": "TR", "start_time": 13 + 40/60, "end_time": 14 + 55/60
+    },
+    "TR 3:05-4:20": {
+        "days": "TR", "start_time": 15 + 5/60, "end_time": 16 + 20/60
+    },
+}
+
 fall_and_spring = (
     ("Abstract Algebra I", 1),
     ("Analysis of Algorithms", 1),
