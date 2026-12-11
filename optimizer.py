@@ -315,23 +315,29 @@ required_max = (
 )
 
 courses = {
-    title: {"Fall": fall, "Spring": spring, "required_max": req}
+    (title, section): {
+        "name": title,
+        "section": section,
+        "Fall": fall,
+        "Spring": spring,
+        "required_max": int(title in required_max)
+    }
     for titles, fall, spring in (
         (fall_and_spring, 1, 1),
         (fall_only, 1, 0),
         (spring_only, 0, 1),
     )
-    for title in titles
-    for req in (1 if title in required_max else 0,)
+    for title, num_sections in titles
+    for section in range(1, num_sections + 1)
 }
 
 model = gp.Model("faculty_scheduling")
 
 # create professor, course, and term variables
 teach_vars = [
-    (professor, course, term)
+    (professor, course, section, term)
     for professor, info in professors.items()
-    for course in courses
+    for course, section in courses
     if course in info["eligible_courses"]
     for term in terms
 ]
@@ -340,21 +346,52 @@ teach_vars = [
 teach = model.addVars(teach_vars, vtype=GRB.BINARY, name="teach")
 leave = model.addVars(professors, terms, vtype=GRB.BINARY, name="leave")
 
-for course, sections in courses.items():
+for (course, section), info in courses.items():
     for term, season in semesters:
         # if course is in the required_max list, make sure that it is offered every term it can be offered
-        if sections["required_max"] == 1:
+        if info["required_max"] == 1:
             model.addConstr(
-                teach.sum("*", course, term) == sections[season],
-                name=f"required_coverage[{course},{term}]",
+                teach.sum("*", course, section, term) == info[season],
+                name=f"required_coverage[{course},{section},{term}]",
             )
 
         # make sure that the number of sections for each course is covered by the professors
         else:
             model.addConstr(
-                teach.sum("*", course, term) <= sections[season],
-                name=f"optional_coverage[{course},{term}]",
+                teach.sum("*", course, section, term) <= info[season],
+                name=f"optional_coverage[{course},{section},{term}]",
             )
+
+# Ensure all sections of a course are offered together
+for course, num_sections in (
+    fall_and_spring + fall_only + spring_only
+):
+    for term in terms:
+        for section in range(2, num_sections + 1):
+            model.addConstr(
+                teach.sum("*", course, section, term)
+                == teach.sum("*", course, 1, term),
+                name=f"section_coverage[{course},{section},{term}]"
+            )
+
+# Make sure all courses are offered at least once over the course of all semesters
+for course, num_sections in (
+    fall_and_spring + fall_only + spring_only
+):
+    model.addConstr(
+        teach.sum("*", course, 1, "*") >= 1,
+        name=f"min_coverage[{course}]"
+    )
+
+# Set a 40 course limit for each semester
+# Limit the total number of sections offered per semester
+max_department_courses = 40
+
+for term in terms:
+    model.addConstr(
+        teach.sum("*", "*", "*", term) <= max_department_courses,
+        name=f"max_department_courses[{term}]"
+    )
 
 # go through the list of professors
 for professor, info in professors.items():
@@ -363,7 +400,7 @@ for professor, info in professors.items():
         # check if the professor is on sabbatical leave for the term
         on_leave = leave[professor, term]
         # calculate the number of classes taught by the professor in the term
-        classes_taught = teach.sum(professor, "*", term)
+        classes_taught = teach.sum(professor, "*", "*", term)
 
         # constraints to make sure that if a professor is on leave, they cannot teach any classes, and if they are not
         # on leave, they must teach at least one class, and cannot exceed their maximum course load
@@ -390,15 +427,22 @@ for professor, info in professors.items():
         # get pairs of consecutive semesters
         for current_term, next_term in zip(terms, terms[1:]):
             # constraint to make sure a professor does not teach the same course in consecutive semesters
-            model.addConstr(
-                teach[professor, course, current_term] + teach[professor, course, next_term] <= 1
-            )
+            for section_a in courses:
+                if section_a[0] != course:
+                    continue
+                for section_b in courses:
+                    if section_b[0] != course:
+                        continue
+                    model.addConstr(
+                        teach[professor, course, section_a[1], current_term] +
+                        teach[professor, course, section_b[1], next_term] <= 1
+                    )
 
 # set the objective function to maximize the total rating of professors teaching courses
 model.setObjective(
     gp.quicksum(
-        professors[professor]["rating"] * teach[professor, course, term]
-        for professor, course, term in teach_vars
+        professors[professor]["rating"] * teach[professor, course, section, term]
+        for professor, course, section, term in teach_vars
     ),
     GRB.MAXIMIZE,
 )
@@ -415,8 +459,10 @@ if model.SolCount > 0:
                 print(f"{professor}: sabbatical")
             else:
                 assigned = [
-                    course for course in courses
-                    if (professor, course, term) in teach and teach[professor, course, term].X > 0.5
+                    f"{course} (Section {section})"
+                    for course, section in courses
+                    if (professor, course, section, term) in teach
+                       and teach[professor, course, section, term].X > 0.5
                 ]
                 print(f"{professor}: {', '.join(assigned)}")
 elif model.Status == GRB.INFEASIBLE:
