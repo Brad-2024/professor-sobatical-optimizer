@@ -216,6 +216,19 @@ professors = {
         "sabbatical_terms": set(),
         "sabbaticals_due": 0,
     },
+    "Michelle Kuchera": {
+        "rating": 4.7,
+        "level_of_difficulty": 2.4,
+        "would_take_again": 1.0,
+        "eligible_courses": {
+            "Programming & Problem Solving", "Data Structures",
+            "Machine Learning", "Deep Learning",
+            "Computational Physics",
+        },
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
+    }
 }
 
 fall_and_spring = (
