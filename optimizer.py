@@ -233,6 +233,21 @@ professors = {
     }
 }
 
+classrooms = {
+    "Watson 109": {"capacity": 24, "computer_lab": 0},
+    "Watson 132": {"capacity": 24, "computer_lab": 1},
+    "Watson 140": {"capacity": 24, "computer_lab": 0},
+    "Watson 147": {"capacity": 26, "computer_lab": 0},
+    "Watson 157": {"capacity": 26, "computer_lab": 0},
+    "Watson 243": {"capacity": 24, "computer_lab": 1},
+    "Watson 247": {"capacity": 24, "computer_lab": 1},
+    "CHAM 2084": {"capacity": 26, "computer_lab": 0},
+    "CHAM 2234": {"capacity": 24, "computer_lab": 0},
+    "CHAM 3068": {"capacity": 26, "computer_lab": 0},
+    "CHAM 3106": {"capacity": 26, "computer_lab": 0},
+    "CHAM 3209": {"capacity": 24, "computer_lab": 0},
+}
+
 fall_and_spring = (
     ("Abstract Algebra I", 1),
     ("Analysis of Algorithms", 1),
