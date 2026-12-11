@@ -24,9 +24,9 @@ professors = {
             "Calculus II", "Calculus III", "Sets and Proofs", "Probability",
             "Number Theory", "Abstract Algebra I",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Kevin Wang": {
         "rating": 4.0,
@@ -35,9 +35,9 @@ professors = {
         "eligible_courses": {
             "Data Science & Society", "Introduction to Statistics",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Heather Blake": {
         "rating": 3.9,
@@ -47,9 +47,9 @@ professors = {
             "Calculus I - No Prev Exposure", "Linear Algebra", "Sets and Proofs",
             "Combinatorics", "Graph Theory", "Abstract Algebra I",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Tim Chartier": {
         "rating": 4.4,
@@ -60,9 +60,9 @@ professors = {
             "Multivar Calculus & Modeling", "Differential Equations",
             "Numerical Analysis",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Angel Chavez": {
         "rating": 5.0,
@@ -72,9 +72,9 @@ professors = {
             "Calculus I - No Prev Exposure", "Calculus I and Modeling",
             "Linear Algebra", "Complex Analysis", "Probability",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Matthew Bachmann": {
         "rating": 4.1,
@@ -84,9 +84,9 @@ professors = {
             "Introduction to Statistics", "Calculus I and Modeling",
             "Linear Algebra", "Sets and Proofs", "Real Analysis I", "Topology",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Tabitha Peck": {
         "rating": 2.4,
@@ -96,9 +96,9 @@ professors = {
             "Programming & Problem Solving", "Data Structures", "Computer Graphics",
             "Data Visualization", "Image Processing",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Carl Yerger": {
         "rating": 3.7,
@@ -109,9 +109,9 @@ professors = {
             "Calculus III", "Combinatorics", "Real Analysis I", "Probability",
             "Mathematical Statistics",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Ana Wright": {
         "rating": 4.8,
@@ -122,9 +122,9 @@ professors = {
             "Real Analysis I", "Knot Theory", "Geometry", "Algebraic Topology",
             "Real Analysis II",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Raghu Ramanujan": {
         "rating": 4.5,
@@ -136,8 +136,8 @@ professors = {
             "Theory of Computation", "Machine Reasoning", "Machine Learning",
             "Multivar Calculus & Modeling", "Sets and Proofs",
         },
-        "max_courses": 2,
-        "sabbatical_terms": {"Fall 2027"},
+        "max_courses": 3,
+        "sabbatical_terms": {("Fall 2027", "Spring 2028"), ("Fall 2029", "Spring 2030")},
         "sabbaticals_due": 1,
     },
     "Laurie Heyer": {
@@ -149,9 +149,9 @@ professors = {
             "Mathematical Modeling", "Numerical Analysis",
             "Multivar Calculus & Modeling",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Terrence Lim": {
         "rating": 5.0,
@@ -161,21 +161,21 @@ professors = {
             "Data Structures", "Software Design", "Compiler Design",
             "Computer Security",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Catherine Nemitz": {
         "rating": 2.1,
         "level_of_difficulty": 3.9,
         "would_take_again": 0.28,
         "eligible_courses": {
-            "Programming & Problem Solving", "Data Structures",
+            "Exploring Computer Science", "Programming & Problem Solving", "Data Structures",
             "Computer Organization", "Analysis of Algorithms", "Real-Time Systems",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Katy Williams": {
         "rating": 5.0,
@@ -185,22 +185,22 @@ professors = {
             "Programming & Problem Solving", "Data Structures", "Data Visualization",
             "Human Computer Interaction",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Hammurabi Mendes": {
         "rating": 4.2,
         "level_of_difficulty": 3.8,
         "would_take_again": 0.78,
         "eligible_courses": {
-            "Programming & Problem Solving", "Data Structures", "Computer Organization",
+            "Exploring Computer Science", "Programming & Problem Solving", "Data Structures", "Computer Organization",
             "Operating Systems", "Blockchains", "Database Systems", "Applied Cryptography",
             "Concurrent&Parallel Computing", "Networks & Distributed Systems",
         },
-        "max_courses": None,
-        "sabbatical_terms": None,
-        "sabbaticals_due": None,
+        "max_courses": 3,
+        "sabbatical_terms": set(),
+        "sabbaticals_due": 0,
     },
     "Jonad Pulaj": {
         "rating": 3.8,
@@ -212,7 +212,7 @@ professors = {
             "Linear and Discrete Optimization", "Linear Algebra",
             "Sets and Proofs",
         },
-        "max_courses": 2,
+        "max_courses": 3,
         "sabbatical_terms": set(),
         "sabbaticals_due": 0,
     },
@@ -284,14 +284,33 @@ spring_only = (
     "Software Design",
 )
 
+required_max = (
+    "Programming & Problem Solving",
+    "Exploring Computer Science",
+    "Calculus I - No Prev Exposure",
+    "Calculus I and Modeling",
+    "Calculus II",
+    "Calculus III",
+    "Analysis of Algorithms",
+    "Data Structures",
+    "Linear Algebra",
+    "Sets and Proofs",
+    "Multivar Calculus & Modeling",
+    "Numerical Analysis",
+    "Differential Equations",
+    "Real Analysis I",
+    "Abstract Algebra I",
+)
+
 courses = {
-    title: {"Fall": fall, "Spring": spring}
+    title: {"Fall": fall, "Spring": spring, "required_max": req}
     for titles, fall, spring in (
         (fall_and_spring, 1, 1),
         (fall_only, 1, 0),
         (spring_only, 0, 1),
     )
     for title in titles
+    for req in (1 if title in required_max else 0,)
 }
 
 model = gp.Model("faculty_scheduling")
@@ -307,15 +326,23 @@ teach_vars = [
 
 # add binary variables for teaching assignments and sabbatical leaves
 teach = model.addVars(teach_vars, vtype=GRB.BINARY, name="teach")
-leave = model.addVars(professors, vtype=GRB.BINARY, name="leave")
+leave = model.addVars(professors, terms, vtype=GRB.BINARY, name="leave")
 
 for course, sections in courses.items():
     for term, season in semesters:
+        # if course is in the required_max list, make sure that it is offered every term it can be offered
+        if sections["required_max"] == 1:
+            model.addConstr(
+                teach.sum("*", course, term) == sections[season],
+                name=f"required_coverage[{course},{term}]",
+            )
+
         # make sure that the number of sections for each course is covered by the professors
-        model.addConstr(
-            teach.sum("*", course, term) == sections[season],
-            name=f"coverage[{course},{term}]",
-        )
+        else:
+            model.addConstr(
+                teach.sum("*", course, term) <= sections[season],
+                name=f"optional_coverage[{course},{term}]",
+            )
 
 # go through the list of professors
 for professor, info in professors.items():
@@ -332,11 +359,19 @@ for professor, info in professors.items():
         model.addConstr(classes_taught <= info["max_courses"] * (1 - on_leave))
 
         # if the professor is not eligible for sabbatical leave in the term, set the leave variable to 0
-        if term not in info["sabbatical_terms"]:
+        if not any(term in year for year in info["sabbatical_terms"]):
             on_leave.UB = 0
 
-    # make sure that the total number of sabbatical leaves taken by the professor equals the number of sabbaticals due
-    model.addConstr(leave.sum(professor, "*") == info["sabbaticals_due"])
+    # make sure that sabbatical leaves are taken in pairs of consecutive semesters
+    for fall_term, spring_term in info["sabbatical_terms"]:
+        model.addConstr(
+            leave[professor, fall_term] == leave[professor, spring_term]
+        )
+
+    # make sure that the number of sabbatical leaves taken by a professor is equal to the number of sabbaticals due
+    model.addConstr(
+        leave.sum(professor, "*") == 2 * info["sabbaticals_due"]
+    )
 
     # go through the list of eligible course for a professor
     for course in info["eligible_courses"]:
