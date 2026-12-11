@@ -10,6 +10,8 @@ semesters = [
     ("Spring 2030", "Spring"),
     ("Fall 2030", "Fall"),
     ("Spring 2031", "Spring"),
+    ("Fall 2031", "Fall"),
+    ("Spring 2032", "Spring"),
 ]
 
 terms = [term for term, _ in semesters]
