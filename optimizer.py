@@ -2,6 +2,7 @@ import gurobipy as gp
 from gurobipy import GRB
 from itertools import combinations
 
+# the semesters that we are scheduling for, with their corresponding season (Fall or Spring)
 semesters = [
     ("Fall 2027", "Fall"),
     ("Spring 2028", "Spring"),
@@ -15,8 +16,11 @@ semesters = [
     ("Spring 2032", "Spring"),
 ]
 
+# define the list of terms for easy access
 terms = [term for term, _ in semesters]
 
+# define the list of professors, their ratings, level of difficulty, and eligible courses
+# along with their maximum course load and sabbatical terms
 professors = {
     "Yan Zhuang": {
         "rating": 3.0,
@@ -234,6 +238,7 @@ professors = {
     }
 }
 
+# all of the classrooms available for scheduling, along with their capacities and whether they are computer labs
 classrooms = {
     "Watson 109": {"capacity": 24, "computer_lab": 0},
     "Watson 132": {"capacity": 24, "computer_lab": 1},
@@ -249,6 +254,7 @@ classrooms = {
     "CHAM 3209": {"capacity": 24, "computer_lab": 0},
 }
 
+# all of the meeting times available for scheduling, along with their days and start/end times
 meeting_times = {
     # Monday, Wednesday, Friday (50 minutes)
     "MWF 8:30-9:20": {
@@ -308,6 +314,7 @@ meeting_times = {
     },
 }
 
+# the classes that are offered in the Fall and Spring semesters, along with the number of sections, required seats, and whether they require a computer lab
 fall_and_spring = (
     ("Abstract Algebra I", 1, 24, 0),
     ("Analysis of Algorithms", 1, 24, 0),
@@ -343,6 +350,7 @@ fall_and_spring = (
     ("Topology", 1, 24, 0),
 )
 
+# the classes that are offered in the Fall semesters only, along with the number of sections, required seats, and whether they require a computer lab
 fall_only = (
     ("Applied Cryptography", 1, 24, 1),
     ("Bioinformatics Programming", 1, 24, 0),
@@ -356,6 +364,7 @@ fall_only = (
     ("Real Analysis I", 1, 24, 0),
 )
 
+# the classes that are offered in the Spring semesters only, along with the number of sections, required seats, and whether they require a computer lab
 spring_only = (
     ("Algebraic Topology", 1, 24, 0),
     ("Complex Analysis", 1, 24, 0),
@@ -371,6 +380,7 @@ spring_only = (
     ("Software Design", 1, 24, 1),
 )
 
+# classes that must be offered every semester they can be offered
 required_max = (
     "Programming & Problem Solving",
     "Exploring Computer Science",
@@ -389,6 +399,7 @@ required_max = (
     "Abstract Algebra I",
 )
 
+# function to check if two meeting times overlap in terms of days and times
 def time_overlap(time1, time2):
     one = meeting_times[time1]
     two = meeting_times[time2]
@@ -402,12 +413,15 @@ def time_overlap(time1, time2):
 
     return shared_days and overlapping_times
 
+# all pairs of meeting times that overlap in terms of days and times
 conflicting_times = [
     (time1, time2)
     for time1, time2 in combinations(meeting_times, 2)
     if time_overlap(time1, time2)
 ]
 
+# create a dictionary of courses with their details, including name, section, availability in Fall and Spring,
+# whether they are required to be offered every semester, required seats, and whether they require a computer lab
 courses = {
     (title, section): {
         "name": title,
@@ -427,6 +441,7 @@ courses = {
     for section in range(1, num_sections + 1)
 }
 
+# define the optimization model for faculty scheduling
 model = gp.Model("faculty_scheduling")
 
 # create professor, course, and term variables
@@ -442,6 +457,7 @@ teach_vars = [
 teach = model.addVars(teach_vars, vtype=GRB.BINARY, name="teach")
 leave = model.addVars(professors, terms, vtype=GRB.BINARY, name="leave")
 
+# create all possible combinations of courses, sections, terms, meeting times, and locations for scheduling
 schedule_vars = [
     (course, section, term, meeting_time, location)
     for (course, section), info in courses.items()
@@ -453,14 +469,17 @@ schedule_vars = [
     and info["computer_lab"] <= classrooms[location]["computer_lab"]
 ]
 
+# add binary variables for scheduling assignments
 schedule = model.addVars(schedule_vars, vtype=GRB.BINARY, name="schedule")
 
+# create all possible combinations of professors, courses, sections, terms, and meeting times for teaching assignments
 teach_time_vars = [
     (professor, course, section, term, meeting_time)
     for professor, course, section, term in teach_vars
     for meeting_time in meeting_times
 ]
 
+# add binary variables for teaching time assignments
 teach_time = model.addVars(teach_time_vars, vtype=GRB.BINARY, name="teach_time")
 
 for (course, section), info in courses.items():
@@ -479,12 +498,13 @@ for (course, section), info in courses.items():
                 name=f"optional_coverage[{course},{section},{term}]",
             )
 
-# Ensure all sections of a course are offered together
-for course, num_sections in (
+# Make sure all sections of a course are offered together
+for course, num_sections, required_seats, computer_lab in (
     fall_and_spring + fall_only + spring_only
 ):
     for term in terms:
         for section in range(2, num_sections + 1):
+            # Make sure that if a section is offered, all previous sections are also offered
             model.addConstr(
                 teach.sum("*", course, section, term)
                 == teach.sum("*", course, 1, term),
@@ -492,6 +512,7 @@ for course, num_sections in (
             )
 
 # Make sure all courses are offered at least once over the course of all semesters
+for course, num_sections, required_seats, computer_lab in (
     fall_and_spring + fall_only + spring_only
 ):
     model.addConstr(
@@ -504,6 +525,7 @@ for course, num_sections in (
 max_department_courses = 40
 
 for term in terms:
+    # Make sure that the total number of sections offered in a term does not exceed the maximum department courses
     model.addConstr(
         teach.sum("*", "*", "*", term) <= max_department_courses,
         name=f"max_department_courses[{term}]"
@@ -511,6 +533,7 @@ for term in terms:
 
 for course, section in courses:
     for term in terms:
+        # Every offered course has exactly one classroom and meeting imte
         model.addConstr(
             schedule.sum(course, section, term, "*", "*")
             == teach.sum("*", course, section, term),
@@ -518,12 +541,16 @@ for course, section in courses:
         )
 
 for professor, course, section, term, in teach_vars:
+    # constraint to make sure if a professor is assigned to teach a course, they are assigned
+    # exactly one meeting time for that course
     model.addConstr(
         teach_time.sum(professor, course, section, term, "*")
         == teach[professor, course, section, term],
         name=f"professor_time_assignment[{professor},{course},{section},{term}]"
     )
 
+    # constraint to make sure the professor that is assigned to teach a course is also assigned to the meeting time
+    # for that course
     for meeting_time in meeting_times:
         model.addConstr(
             teach_time[professor, course, section, term, meeting_time]
@@ -534,6 +561,7 @@ for professor, course, section, term, in teach_vars:
 for term in terms:
     for location in classrooms:
         for meeting_time in meeting_times:
+            # constraint to make sure that no two courses are scheduled in the same classroom at the same time
             model.addConstr(
                 schedule.sum("*", "*", term, meeting_time, location) <= 1,
                 name=f"room_conflict[{location},{meeting_time},{term}]"
@@ -542,6 +570,7 @@ for term in terms:
 for term in terms:
     for location in classrooms:
         for time1, time2 in conflicting_times:
+            # constraint to make sure that no two courses are scheduled in the same classroom at overlapping times
             model.addConstr(
                 schedule.sum("*", "*", term, time1, location)
                 + schedule.sum("*", "*", term, time2, location) <= 1,
@@ -551,6 +580,7 @@ for term in terms:
 for professor in professors:
     for term in terms:
         for meeting_time in meeting_times:
+            # constraint to make sure that no professor is assigned to teach more than one course at the same time
             model.addConstr(
                 teach_time.sum(professor, "*", "*", term, meeting_time)
                 <= 1,
@@ -566,6 +596,7 @@ for course, num_sections, required_seats, computer_lab in (
     for term in terms:
 
         for meeting_time in meeting_times:
+            # constraint to make sure that no two sections of the same course are scheduled at the same time
             model.addConstr(
                 schedule.sum(course, "*", term, meeting_time, "*")
                 <= 1,
@@ -573,6 +604,7 @@ for course, num_sections, required_seats, computer_lab in (
             )
 
         for time1, time2 in conflicting_times:
+            # constraint to make sure that no two sections of the same course are scheduled at overlapping times
             model.addConstr(
                 schedule.sum(course, "*", term, time1, "*")
                 + schedule.sum(course, "*", term, time2, "*")
@@ -583,6 +615,7 @@ for course, num_sections, required_seats, computer_lab in (
 for professor in professors:
     for term in terms:
         for time1, time2 in conflicting_times:
+            # constraint to make sure that no professor is assigned to teach more than one course at overlapping times
             model.addConstr(
                 teach_time.sum(professor, "*", "*", term, time1)
                 + teach_time.sum(professor, "*", "*", term, time2) <= 1,
@@ -634,44 +667,59 @@ for professor, info in professors.items():
                         teach[professor, course, section_b[1], next_term] <= 1
                     )
 
+# track the deviations from the target workload
 workload_deviation = model.addVars(professors, terms, lb=0, vtype=GRB.CONTINUOUS, name="workload_deviation")
 
+# calculate the target workload for active professors
 target_workload = max_department_courses / len(professors)
 
 for professor in professors:
     for term in terms:
 
+        # calculate the number of classes taught by the professor in the term
         classes_taught = teach.sum(professor, "*", "*", term)
 
+        # calculate the target workload for the professor in the term, taking into account whether
+        # they are on sabbatical leave
         target = target_workload * (1 - leave[professor, term])
 
+        # make sure that the workload deviation is at least the absolute difference between the classes taught
+        # and the target workload
         model.addConstr(
             workload_deviation[professor, term]
             >= classes_taught - target
         )
 
+        # make sure that the workload deviation is at least the absolute difference between the target workload
+        # and the classes taught
         model.addConstr(
             workload_deviation[professor, term]
             >= target - classes_taught
         )
 
+# objective function weights
 rating_weight = 1.0
 workload_weight = 2.0
 course_weight = 1.0
 
+# maximize rate my professor score
 rating_score = gp.quicksum(
         professors[professor]["rating"] * teach[professor, course, section, term]
         for professor, course, section, term in teach_vars
     )
 
+# maximize the total number of sections offered
 course_score = teach.sum("*", "*", "*", "*")
 
+# minimize the workload imbalance across professors
 workload_penalty = gp.quicksum(
     workload_deviation[professor, term]
     for professor in professors
     for term in terms
 )
 
+# set the objective function to maximize the total rating of professors teaching courses,
+# maximize the total number of sections offered, and minimize the workload imbalance across professors
 model.setObjective(
     rating_weight * rating_score
     + course_weight * course_score
@@ -682,6 +730,7 @@ model.setObjective(
 # optimize the model
 model.optimize()
 
+# if there are feasible solutions, print the score and the assignments for each professor and term
 if model.SolCount > 0:
     print(f"\nScore: {model.ObjVal:.2f}\n")
     for term in terms:
@@ -716,6 +765,7 @@ if model.SolCount > 0:
 
                 for assignment in assigned:
                     print(f"    {assignment}")
+# if the model is infeasible, compute which constraints are causing the infeasibility and write them to a file
 elif model.Status == GRB.INFEASIBLE:
     print("The model is infeasible.")
     model.computeIIS()
