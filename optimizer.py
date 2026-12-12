@@ -492,7 +492,6 @@ for course, num_sections in (
             )
 
 # Make sure all courses are offered at least once over the course of all semesters
-for course, num_sections in (
     fall_and_spring + fall_only + spring_only
 ):
     model.addConstr(
