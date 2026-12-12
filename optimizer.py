@@ -509,6 +509,86 @@ for term in terms:
         name=f"max_department_courses[{term}]"
     )
 
+for course, section in courses:
+    for term in terms:
+        model.addConstr(
+            schedule.sum(course, section, term, "*", "*")
+            == teach.sum("*", course, section, term),
+            name=f"schedule_assignment[{course},{section},{term}]"
+        )
+
+for professor, course, section, term, in teach_vars:
+    model.addConstr(
+        teach_time.sum(professor, course, section, term, "*")
+        == teach[professor, course, section, term],
+        name=f"professor_time_assignment[{professor},{course},{section},{term}]"
+    )
+
+    for meeting_time in meeting_times:
+        model.addConstr(
+            teach_time[professor, course, section, term, meeting_time]
+            <= schedule.sum(course, section, term, meeting_time, "*"),
+            name=f"professor_time_link[{professor},{course},{section},{term},{meeting_time}]"
+        )
+
+for term in terms:
+    for location in classrooms:
+        for meeting_time in meeting_times:
+            model.addConstr(
+                schedule.sum("*", "*", term, meeting_time, location) <= 1,
+                name=f"room_conflict[{location},{meeting_time},{term}]"
+            )
+
+for term in terms:
+    for location in classrooms:
+        for time1, time2 in conflicting_times:
+            model.addConstr(
+                schedule.sum("*", "*", term, time1, location)
+                + schedule.sum("*", "*", term, time2, location) <= 1,
+                name=f"room_overlap[{location},{time1},{time2},{term}]"
+            )
+
+for professor in professors:
+    for term in terms:
+        for meeting_time in meeting_times:
+            model.addConstr(
+                teach_time.sum(professor, "*", "*", term, meeting_time)
+                <= 1,
+                name=f"professor_conflict[{professor},{meeting_time},{term}]"
+            )
+
+for course, num_sections, required_seats, computer_lab in (
+    fall_and_spring + fall_only + spring_only
+):
+    if num_sections <= 1:
+        continue
+
+    for term in terms:
+
+        for meeting_time in meeting_times:
+            model.addConstr(
+                schedule.sum(course, "*", term, meeting_time, "*")
+                <= 1,
+                name=f"section_conflict[{course},{meeting_time},{term}]"
+            )
+
+        for time1, time2 in conflicting_times:
+            model.addConstr(
+                schedule.sum(course, "*", term, time1, "*")
+                + schedule.sum(course, "*", term, time2, "*")
+                <= 1,
+                name=f"section_overlap[{course},{time1},{time2},{term}]"
+            )
+
+for professor in professors:
+    for term in terms:
+        for time1, time2 in conflicting_times:
+            model.addConstr(
+                teach_time.sum(professor, "*", "*", term, time1)
+                + teach_time.sum(professor, "*", "*", term, time2) <= 1,
+                name=f"professor_overlap[{professor},{time1},{time2},{term}]"
+            )
+
 # go through the list of professors
 for professor, info in professors.items():
     # go through the list of terms
