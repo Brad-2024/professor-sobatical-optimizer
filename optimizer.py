@@ -690,13 +690,32 @@ if model.SolCount > 0:
             if leave[professor, term].X > 0.5:
                 print(f"{professor}: sabbatical")
             else:
-                assigned = [
-                    f"{course} (Section {section})"
-                    for course, section in courses
-                    if (professor, course, section, term) in teach
-                       and teach[professor, course, section, term].X > 0.5
-                ]
-                print(f"{professor}: {', '.join(assigned)}")
+                assigned = []
+
+                for course, section in courses:
+
+                    if (
+                            (professor, course, section, term) in teach
+                            and teach[professor, course, section, term].X > 0.5
+                    ):
+                        for meeting_time in meeting_times:
+                            for location in classrooms:
+
+                                key = (
+                                    course, section, term,
+                                    meeting_time, location
+                                )
+
+                                if key in schedule and schedule[key].X > 0.5:
+                                    assigned.append(
+                                        f"{course} (Section {section}) | "
+                                        f"{meeting_time} | {location}"
+                                    )
+
+                print(f"\n{professor}:")
+
+                for assignment in assigned:
+                    print(f"    {assignment}")
 elif model.Status == GRB.INFEASIBLE:
     print("The model is infeasible.")
     model.computeIIS()
