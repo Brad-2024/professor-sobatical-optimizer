@@ -414,14 +414,16 @@ courses = {
         "section": section,
         "Fall": fall,
         "Spring": spring,
-        "required_max": int(title in required_max)
+        "required_max": int(title in required_max),
+        "required_seats": required_seats,
+        "computer_lab": computer_lab,
     }
     for titles, fall, spring in (
         (fall_and_spring, 1, 1),
         (fall_only, 1, 0),
         (spring_only, 0, 1),
     )
-    for title, num_sections in titles
+    for title, num_sections, required_seats, computer_lab in titles
     for section in range(1, num_sections + 1)
 }
 
