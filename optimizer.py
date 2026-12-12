@@ -442,6 +442,27 @@ teach_vars = [
 teach = model.addVars(teach_vars, vtype=GRB.BINARY, name="teach")
 leave = model.addVars(professors, terms, vtype=GRB.BINARY, name="leave")
 
+schedule_vars = [
+    (course, section, term, meeting_time, location)
+    for (course, section), info in courses.items()
+    for term, season in semesters
+    if info[season] == 1
+    for meeting_time in meeting_times
+    for location in classrooms
+    if info["required_seats"] <= classrooms[location]["capacity"]
+    and info["computer_lab"] <= classrooms[location]["computer_lab"]
+]
+
+schedule = model.addVars(schedule_vars, vtype=GRB.BINARY, name="schedule")
+
+teach_time_vars = [
+    (professor, course, section, term, meeting_time)
+    for professor, course, section, term in teach_vars
+    for meeting_time in meeting_times
+]
+
+teach_time = model.addVars(teach_time_vars, vtype=GRB.BINARY, name="teach_time")
+
 for (course, section), info in courses.items():
     for term, season in semesters:
         # if course is in the required_max list, make sure that it is offered every term it can be offered
