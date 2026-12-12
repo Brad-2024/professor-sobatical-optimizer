@@ -144,7 +144,7 @@ professors = {
             "Multivar Calculus & Modeling", "Sets and Proofs",
         },
         "max_courses": 3,
-        "sabbatical_terms": {("Fall 2027", "Spring 2028"), ("Fall 2029", "Spring 2030")},
+        "sabbatical_terms": {("Fall 2027", "Spring 2028"), ("Fall 2028", "Spring 2029")},
         "sabbaticals_due": 1,
     },
     "Laurie Heyer": {
@@ -181,8 +181,8 @@ professors = {
             "Computer Organization", "Analysis of Algorithms", "Real-Time Systems",
         },
         "max_courses": 3,
-        "sabbatical_terms": set(),
-        "sabbaticals_due": 0,
+        "sabbatical_terms": {("Fall 2027", "Spring 2028"), ("Fall 2028", "Spring 2029"), ("Fall 2029", "Spring 2030")},
+        "sabbaticals_due": 1,
     },
     "Katy Williams": {
         "rating": 5.0,
@@ -206,8 +206,8 @@ professors = {
             "Concurrent&Parallel Computing", "Networks & Distributed Systems",
         },
         "max_courses": 3,
-        "sabbatical_terms": set(),
-        "sabbaticals_due": 0,
+        "sabbatical_terms": {("Fall 2027", "Spring 2028"), ("Fall 2028", "Spring 2029"), ("Fall 2029", "Spring 2030")},
+        "sabbaticals_due": 1,
     },
     "Jonad Pulaj": {
         "rating": 3.8,
@@ -233,8 +233,8 @@ professors = {
             "Computational Physics",
         },
         "max_courses": 3,
-        "sabbatical_terms": set(),
-        "sabbaticals_due": 0,
+        "sabbatical_terms": {("Fall 2027", "Spring 2028"), ("Fall 2028", "Spring 2029"), ("Fall 2029", "Spring 2030")},
+        "sabbaticals_due": 1,
     }
 }
 
