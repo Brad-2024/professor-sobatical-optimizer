@@ -1,5 +1,6 @@
 import gurobipy as gp
 from gurobipy import GRB
+from itertools import combinations
 
 semesters = [
     ("Fall 2027", "Fall"),
@@ -387,6 +388,25 @@ required_max = (
     "Real Analysis I",
     "Abstract Algebra I",
 )
+
+def time_overlap(time1, time2):
+    one = meeting_times[time1]
+    two = meeting_times[time2]
+
+    shared_days = bool(set(one["days"]) & set(two["days"]))
+
+    overlapping_times = (
+        one["start_time"] < two["end_time"]
+        and two["start_time"] < one["end_time"]
+    )
+
+    return shared_days and overlapping_times
+
+conflicting_times = [
+    (time1, time2)
+    for time1, time2 in combinations(meeting_times, 2)
+    if time_overlap(time1, time2)
+]
 
 courses = {
     (title, section): {
