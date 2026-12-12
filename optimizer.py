@@ -634,12 +634,48 @@ for professor, info in professors.items():
                         teach[professor, course, section_b[1], next_term] <= 1
                     )
 
-# set the objective function to maximize the total rating of professors teaching courses
-model.setObjective(
-    gp.quicksum(
+workload_deviation = model.addVars(professors, terms, lb=0, vtype=GRB.CONTINUOUS, name="workload_deviation")
+
+target_workload = max_department_courses / len(professors)
+
+for professor in professors:
+    for term in terms:
+
+        classes_taught = teach.sum(professor, "*", "*", term)
+
+        target = target_workload * (1 - leave[professor, term])
+
+        model.addConstr(
+            workload_deviation[professor, term]
+            >= classes_taught - target
+        )
+
+        model.addConstr(
+            workload_deviation[professor, term]
+            >= target - classes_taught
+        )
+
+rating_weight = 1.0
+workload_weight = 2.0
+course_weight = 1.0
+
+rating_score = gp.quicksum(
         professors[professor]["rating"] * teach[professor, course, section, term]
         for professor, course, section, term in teach_vars
-    ),
+    )
+
+course_score = teach.sum("*", "*", "*", "*")
+
+workload_penalty = gp.quicksum(
+    workload_deviation[professor, term]
+    for professor in professors
+    for term in terms
+)
+
+model.setObjective(
+    rating_weight * rating_score
+    + course_weight * course_score
+    - workload_weight * workload_penalty,
     GRB.MAXIMIZE,
 )
 
