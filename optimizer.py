@@ -683,6 +683,9 @@ for professor in professors:
         # they are on sabbatical leave
         target = target_workload * (1 - leave[professor, term])
 
+
+        # handle professors teaching too many or too few classes by calculating the deviation from the target workload
+
         # make sure that the workload deviation is at least the absolute difference between the classes taught
         # and the target workload
         model.addConstr(
